@@ -1,0 +1,26 @@
+---
+import type { ResumeData } from '../schemas/resume';
+import { isCurrent, richLine } from '../lib/text';
+import Section from './Section.astro';
+
+type Props = { experience: ResumeData['experience'] };
+const jobs = Astro.props.experience.filter((job) => job.role || job.company);
+---
+{jobs.length > 0 && (
+  <Section id="s-exp" icon="work" title="Experience">
+    <div class="jobs">
+      {jobs.map((job) => (
+        <article class:list={['job', { now: isCurrent(job.period) }]}>
+          <div class="job-head">
+            <h3>{job.role}{job.company && <span class="at">{job.company}</span>}</h3>
+            {job.period && <span class="when">{job.period}</span>}
+          </div>
+          {job.location && <p class="where">{job.location}</p>}
+          {job.bullets.some(Boolean) && (
+            <ul>{job.bullets.filter(Boolean).map((bullet) => <li set:html={richLine(bullet)} />)}</ul>
+          )}
+        </article>
+      ))}
+    </div>
+  </Section>
+)}

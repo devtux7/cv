@@ -1,0 +1,16 @@
+---
+import type { ResumeData } from '../schemas/resume';
+import { withBase } from '../../lib/withBase';
+import Icon from './Icon.astro';
+
+type Props = { profile: ResumeData['profile'] };
+const { profile } = Astro.props;
+const photo = profile.showPhoto && profile.avatar ? withBase(profile.avatar) : '';
+---
+<div class="who">
+  {photo && <img class="photo" src={photo} alt={profile.name} width="128" height="128" />}
+  {profile.name && <h1 itemprop="name">{profile.name}</h1>}
+  {profile.title && <p class="role" itemprop="jobTitle">{profile.title}</p>}
+  {profile.location && <p class="place" itemprop="address"><Icon name="pin" />{profile.location}</p>}
+  {profile.openToWork && <p class="status">Open to new roles</p>}
+</div>

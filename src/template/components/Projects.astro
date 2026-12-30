@@ -1,0 +1,31 @@
+---
+import type { ResumeData } from '../schemas/resume';
+import { isLink, written } from '../lib/text';
+import Icon from './Icon.astro';
+import Section from './Section.astro';
+
+type Props = { projects: ResumeData['projects'] };
+const projects = Astro.props.projects.filter((project) => project.title);
+const techOf = (tech: string) => tech.split(/[,·]/).map((item) => item.trim()).filter(Boolean);
+---
+{projects.length > 0 && (
+  <Section id="s-proj" icon="rocket" title="Featured projects">
+    <div class="cards">
+      {projects.map((project) => {
+        const href = isLink(project.url) ? project.url : '';
+        const Tag = href ? 'a' : 'div';
+        return (
+          <Tag class="card" href={href || undefined} target={href ? '_blank' : undefined} rel={href ? 'noopener noreferrer' : undefined}>
+            <h3>
+              {project.title}
+              {href && <span class="link-text">{written(href)}</span>}
+              {href && <Icon name="arrow" />}
+            </h3>
+            {project.tech && <ul class="tech">{techOf(project.tech).map((item) => <li>{item}</li>)}</ul>}
+            {project.description && <p class="desc">{project.description}</p>}
+          </Tag>
+        );
+      })}
+    </div>
+  </Section>
+)}

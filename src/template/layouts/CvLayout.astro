@@ -1,0 +1,65 @@
+---
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import '../../styles/global.css';
+import { withBase } from '../../lib/withBase';
+
+type Props = { title: string; description: string; image: string; name: string; font: string; accent: string };
+const { title, description, image, name, font, accent } = Astro.props;
+
+const imageUrl = image && Astro.site ? new URL(withBase(image), Astro.site).href : '';
+---
+<!DOCTYPE html>
+<html lang="en" data-font={font} data-accent={accent}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    {imageUrl && <meta property="og:image" content={imageUrl} />}
+    {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />}
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <main class="cv" itemscope itemtype="https://schema.org/Person">
+      <slot />
+    </main>
+    <Footer name={name} />
+    <button type="button" class="download" onclick="window.print()"><Icon name="down" />Download PDF</button>
+    <script>
+      // Copy email or phone in one click: the most common thing a recruiter does with them.
+      document.querySelectorAll<HTMLButtonElement>('.copy').forEach((button) => {
+        button.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(button.dataset.copy ?? '');
+          } catch {
+            return;
+          }
+          button.textContent = 'Copied';
+          button.dataset.done = '';
+          setTimeout(() => {
+            button.textContent = 'Copy';
+            delete button.dataset.done;
+          }, 1600);
+        });
+      });
+
+      // Sections rise in once as they come into view (CSS skips it for people who ask for less motion).
+      const observer = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('in');
+            observer.unobserve(entry.target);
+          }),
+        { threshold: 0.12 },
+      );
+      document.querySelectorAll('.reveal').forEach((section) => observer.observe(section));
+    </script>
+  </body>
+</html>
